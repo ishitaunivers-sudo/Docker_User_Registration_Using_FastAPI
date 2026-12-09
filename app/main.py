@@ -53,7 +53,22 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     new_user = models.User(
         name=user.name,
         email=user.email
-    )
+ .delete("/users/{user_id}")
+def delete_user(user_id: int, db: Session = Depends(get_db)):
+
+    existing_user = db.query(models.User).filter(
+        models.User.id == user_id
+    ).first()
+
+    if existing_user is None:
+        return {"message": "User not found"}
+
+    db.delete(existing_user)
+    db.commit()
+
+    return {
+        "message": "User deleted successfully"
+    }   )
 
     db.add(new_user)
     db.commit()
@@ -121,19 +136,4 @@ def update_user(
         }
     }
 
-@app.delete("/users/{user_id}")
-def delete_user(user_id: int, db: Session = Depends(get_db)):
-
-    existing_user = db.query(models.User).filter(
-        models.User.id == user_id
-    ).first()
-
-    if existing_user is None:
-        return {"message": "User not found"}
-
-    db.delete(existing_user)
-    db.commit()
-
-    return {
-        "message": "User deleted successfully"
-    }
+@app
